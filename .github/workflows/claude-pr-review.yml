@@ -1,3 +1,4 @@
+
 name: Claude PR Review
 
 on:
@@ -22,8 +23,7 @@ jobs:
           node-version: 20
 
       - name: Install Claude Code
-        run: |
-          npm install -g @anthropic-ai/claude-code
+        run: npm install -g @anthropic-ai/claude-code
 
       - name: Verify Claude Installation
         run: |
@@ -34,20 +34,29 @@ jobs:
           echo "Claude Version:"
           claude --version
 
-      - name: Verify Schema File
-        run: |
-          echo "Schema contents:"
-          cat .github/schema/review-schema.json
-
-      - name: Run Claude Review
+      - name: Verify Authentication
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          set -x
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "ANTHROPIC_API_KEY is missing."
+            exit 1
+          fi
+          echo "Authentication secret found."
 
-          claude -p "Review this pull request. Return findings only." \
-            --output-format json \
-            --json-schema "$(cat .github/schema/review-schema.json)"
+      - name: Run Claude Ultra Review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          claude ultrareview --json > review.json
 
-      - name: Finished
-        run: echo "Workflow completed."
+      - name: Display Review Output
+        run: |
+          cat review.json
+
+      - name: Upload Review Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: claude-review
+          path: review.json
+
