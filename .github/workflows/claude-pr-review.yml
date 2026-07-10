@@ -30,7 +30,7 @@ jobs:
         run: |
           claude -p "Review this pull request. Return findings only." \
             --output-format json \
-            --json-schema "$(cat .github/schema/review-schema.json)"
+            --json-schema "$(cat .github/schema/review-schema.json)" \
             > review.json
 
       - name: Show Review Output
