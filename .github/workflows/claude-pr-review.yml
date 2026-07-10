@@ -44,11 +44,14 @@ jobs:
           fi
           echo "Authentication secret found."
 
-      - name: Run Claude Ultra Review
+      - name: Run Claude Review
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          claude ultrareview --json > review.json
+           claude -p "Review this pull request. Return findings only." \
+           --output-format json \
+           --json-schema "$(cat .github/schema/review-schema.json)" \
+           > review.json
 
       - name: Display Review Output
         run: |
