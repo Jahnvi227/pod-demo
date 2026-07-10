@@ -1,11 +1,15 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import '@testing-library/jest-dom';
 import { Login } from './Login';
+import { login } from '../../services/authService';
+
+jest.mock('../../services/authService');
+const mockLogin = login as jest.MockedFunction<typeof login>;
 
 describe('Login Component', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    global.fetch = jest.fn();
+    mockLogin.mockReset();
   });
 
   it('renders login form with email and password inputs', () => {
@@ -17,8 +21,9 @@ describe('Login Component', () => {
 
   it('displays error when fields are empty', async () => {
     render(<Login />);
+    const user = userEvent.setup();
     const submitButton = screen.getByTestId('submit-button');
-    fireEvent.click(submitButton);
+    await user.click(submitButton);
 
     await waitFor(() => {
       expect(screen.getByTestId('error-message')).toHaveTextContent(
@@ -28,10 +33,7 @@ describe('Login Component', () => {
   });
 
   it('submits form with valid credentials', async () => {
-    const mockFetch = jest.fn().mockResolvedValue({
-      json: async () => ({ success: true, message: 'Login successful' }),
-    });
-    global.fetch = mockFetch;
+    mockLogin.mockResolvedValue({ success: true, message: 'Login successful' });
 
     render(<Login />);
     const user = userEvent.setup();
@@ -41,21 +43,12 @@ describe('Login Component', () => {
     await user.click(screen.getByTestId('submit-button'));
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith(
-        '/api/login',
-        expect.objectContaining({
-          method: 'POST',
-          body: JSON.stringify({ email: 'test@example.com', password: 'password123' }),
-        })
-      );
+      expect(mockLogin).toHaveBeenCalledWith({ email: 'test@example.com', password: 'password123' });
     });
   });
 
   it('displays error when login fails', async () => {
-    const mockFetch = jest.fn().mockResolvedValue({
-      json: async () => ({ success: false, message: 'Invalid credentials' }),
-    });
-    global.fetch = mockFetch;
+    mockLogin.mockResolvedValue({ success: false, message: 'Invalid credentials' });
 
     render(<Login />);
     const user = userEvent.setup();
@@ -70,8 +63,7 @@ describe('Login Component', () => {
   });
 
   it('disables submit button while loading', async () => {
-    const mockFetch = jest.fn(() => new Promise(() => {}));
-    global.fetch = mockFetch;
+    mockLogin.mockImplementation(() => new Promise(() => {}));
 
     render(<Login />);
     const user = userEvent.setup();
@@ -85,8 +77,7 @@ describe('Login Component', () => {
   });
 
   it('handles network errors gracefully', async () => {
-    const mockFetch = jest.fn().mockRejectedValue(new Error('Network error'));
-    global.fetch = mockFetch;
+    mockLogin.mockRejectedValue(new Error('Network error'));
 
     render(<Login />);
     const user = userEvent.setup();
@@ -103,14 +94,9 @@ describe('Login Component', () => {
   });
 
   it('clears error message when user corrects credentials', async () => {
-    const mockFetch = jest.fn()
-      .mockResolvedValueOnce({
-        json: async () => ({ success: false, message: 'Invalid credentials' }),
-      })
-      .mockResolvedValueOnce({
-        json: async () => ({ success: true, message: 'Login successful' }),
-      });
-    global.fetch = mockFetch;
+    mockLogin
+      .mockResolvedValueOnce({ success: false, message: 'Invalid credentials' })
+      .mockResolvedValueOnce({ success: true, message: 'Login successful' });
 
     render(<Login />);
     const user = userEvent.setup();

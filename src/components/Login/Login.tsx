@@ -1,23 +1,5 @@
 import { FormEvent, useState } from 'react';
-
-interface LoginFormData {
-  email: string;
-  password: string;
-}
-
-interface LoginResponse {
-  success: boolean;
-  message: string;
-}
-
-async function submitLogin(formData: LoginFormData): Promise<LoginResponse> {
-  const response = await fetch('/api/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(formData),
-  });
-  return response.json();
-}
+import { login } from '../../services/authService';
 
 export function Login(): JSX.Element {
   const [email, setEmail] = useState('');
@@ -36,7 +18,7 @@ export function Login(): JSX.Element {
 
     setIsLoading(true);
     try {
-      const response = await submitLogin({ email, password });
+      const response = await login({ email, password });
       if (!response.success) {
         setError(response.message);
       }

@@ -1,0 +1,37 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "string",
+        "description": "The file where the issue was found."
+      },
+      "line": {
+        "type": "integer",
+        "description": "The line number where the issue occurs."
+      },
+      "severity": {
+        "type": "string",
+        "enum": ["info", "warning", "error"],
+        "description": "Severity level of the finding."
+      },
+      "finding": {
+        "type": "string",
+        "description": "Description of the issue."
+      },
+      "suggested_fix": {
+        "type": "string",
+        "description": "Recommended fix for the issue."
+      }
+    },
+    "required": [
+      "file",
+      "line",
+      "severity",
+      "finding",
+      "suggested_fix"
+    ],
+    "additionalProperties": false
+  }
+}
