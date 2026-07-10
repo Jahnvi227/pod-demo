@@ -16,22 +16,38 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
       - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code
+        run: |
+          npm install -g @anthropic-ai/claude-code
+
+      - name: Verify Claude Installation
+        run: |
+          echo "Checking Claude installation..."
+          which claude
+
+          echo ""
+          echo "Claude Version:"
+          claude --version
+
+      - name: Verify Schema File
+        run: |
+          echo "Schema contents:"
+          cat .github/schema/review-schema.json
 
       - name: Run Claude Review
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
+          set -x
+
           claude -p "Review this pull request. Return findings only." \
             --output-format json \
-            --json-schema "$(cat .github/schema/review-schema.json)" \
-            > review.json
+            --json-schema "$(cat .github/schema/review-schema.json)"
 
-      - name: Show Review Output
-        run: cat review.json
+      - name: Finished
+        run: echo "Workflow completed."
